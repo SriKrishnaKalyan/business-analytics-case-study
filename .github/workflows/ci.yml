@@ -1,0 +1,39 @@
+name: CI
+
+# Rebuilds the whole case study on every push: MySQL service container,
+# anonymous Kaggle ingest, warehouse, quality gate, request bank, Excel model,
+# then the tests that pin the memo numbers.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_pw
+          MYSQL_DATABASE: olist
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pci_root_pw"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      DB_URL: mysql+pymysql://root:ci_root_pw@127.0.0.1:3306/olist
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run the pipeline (ingest -> Excel model)
+        run: python src/run_pipeline.py
+      - name: Run tests
+        run: pytest tests/ -q

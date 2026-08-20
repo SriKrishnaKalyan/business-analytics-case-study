@@ -1,0 +1,61 @@
+# quality_checks.yml - data contracts for the Olist warehouse.
+# Enforced by src/03_data_quality.py against MySQL; any violation fails the
+# build. Row counts pin the exact loaded state; the rest guard the assumptions
+# every request-bank query relies on.
+
+tables:
+  - name: orders
+    row_count_equals: 99441
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: order_status
+        tests:
+          - accepted_values: ["'delivered'", "'shipped'", "'canceled'", "'unavailable'",
+                              "'invoiced'", "'processing'", "'created'", "'approved'"]
+      - name: order_purchase_timestamp
+        tests: [not_null]
+
+  - name: customers
+    row_count_equals: 99441
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+      - name: customer_unique_id
+        tests: [not_null]
+      - name: customer_state
+        tests: [not_null]
+
+  - name: order_items
+    row_count_equals: 112650
+    expressions:
+      - "price >= 0"
+      - "freight_value >= 0"
+    columns:
+      - name: order_id
+        tests: [not_null]
+
+  - name: order_payments
+    row_count_equals: 103886
+    expressions:
+      - "payment_value >= 0"
+
+  - name: order_reviews
+    row_count_equals: 98673        # deduped: latest review per order
+    expressions:
+      - "review_score BETWEEN 1 AND 5"
+    columns:
+      - name: order_id
+        tests: [not_null, unique]  # the dedupe guarantee
+
+  - name: products
+    row_count_equals: 32951
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+
+  - name: sellers
+    row_count_equals: 3095
+    columns:
+      - name: seller_id
+        tests: [not_null, unique]

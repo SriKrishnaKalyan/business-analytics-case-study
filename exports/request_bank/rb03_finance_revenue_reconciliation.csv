@@ -1,0 +1,4 @@
+measure,total_brl
+A: order_items (price + freight),15843553.24
+B: order_payments (amount charged),16008872.12
+C: WRONG — items joined to payments first,16566543.85

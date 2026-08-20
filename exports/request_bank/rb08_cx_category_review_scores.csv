@@ -1,0 +1,12 @@
+bucket,category,reviewed_orders,avg_score
+top 5,books_general_interest,508,4.45
+top 5,luggage_accessories,1030,4.32
+top 5,food,445,4.22
+top 5,stationery,2295,4.2
+top 5,pet_shop,1701,4.18
+bottom 5,bed_bath_table,9313,3.9
+bottom 5,furniture_decor,6398,3.9
+bottom 5,furniture_living_room,417,3.9
+bottom 5,audio,347,3.83
+bottom 5,home_confort,395,3.83
+bottom 5,office_furniture,1263,3.49

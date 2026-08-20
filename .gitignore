@@ -1,0 +1,24 @@
+# Secrets — never commit real credentials
+.env
+
+# Raw data (auto-downloaded by src/01_ingest.py; ~130 MB unzipped)
+data/raw/*
+!data/raw/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# BI working files (commit the .pbix if you want it in the repo)
+# *.pbix
+
+# Excel lock files
+~$*
